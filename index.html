@@ -50,7 +50,7 @@ function kivaPoint(m){if(!m||m.finished||!isKiva(m.home))return '';const [format
 const pointBanner=document.createElement('div');pointBanner.id='pointBanner';pointBanner.setAttribute('role','status');pointBanner.setAttribute('aria-live','polite');pointBanner.hidden=true;
 function updatePoint(){const banner=pointBanner,label=kivaPoint(demo?sample:live);if(!label){banner.hidden=true;banner.dataset.label='';return;}if(banner.dataset.label!==label){banner.hidden=true;banner.replaceChildren();const brand=document.createElement('span'),point=document.createElement('span');brand.className='pointBrand';brand.textContent='KIVA';point.className='pointLabel';point.textContent=label.replace(/^KIVA /,'');banner.dataset.side=label.startsWith('KIVA ')?'kiva':'opponent';if(banner.dataset.side==='kiva')banner.append(brand);banner.append(point);banner.dataset.label=label;void banner.offsetWidth;}banner.hidden=false;}
 
-const YT_KEY='REPLACE_WITH_RESTRICTED_KEY', YT_PLAYLIST='PLV5JUQV5vHYI';
+const YT_KEY='AIzaSyDF6DA6PbB0N6SuPCI3JOZb68cUz1iQCNU', YT_PLAYLIST='PLV5JUQV5vHYI';
 let ytVideos=[],ytLive=null,ytStatus='YouTube not configured',ytBusy=false;
 let ytChannel='',ytSearchAt=0,ytCandidate='';
 try{const c=JSON.parse(localStorage.getItem('kiva-yt-live-cache')||'{}');ytSearchAt=Number(c.at)||0;ytCandidate=videoIdSafe(c.id)?c.id:'';}catch(e){}
