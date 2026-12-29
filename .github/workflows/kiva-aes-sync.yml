@@ -1,0 +1,53 @@
+name: KIVA AES sync
+
+on:
+  schedule:
+    # Wednesday job: Tue–Thu 8pm ET (01:00 UTC Wed–Fri). The script decides if "today"
+    # is the Wednesday before a tournament (or the Thursday retry).
+    - cron: '0 1 * * 3,4,5'
+    # Thursday ranking job: 6am ET (11:00 UTC Thursday)
+    - cron: '0 11 * * 4'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'schedule | rankings | both'
+        required: false
+        default: 'both'
+      dry_run:
+        description: 'Dry run (print, write nothing)'
+        required: false
+        default: 'false'
+
+permissions:
+  contents: read
+
+jobs:
+  aes-sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Run AES sync
+        env:
+          KIVA_FIREBASE_EMAIL: ${{ secrets.KIVA_FIREBASE_EMAIL }}
+          KIVA_FIREBASE_PASSWORD: ${{ secrets.KIVA_FIREBASE_PASSWORD }}
+          MODE: ${{ github.event.inputs.mode || 'both' }}
+          DRY_RUN: ${{ github.event.inputs.dry_run || 'false' }}
+          EVENT_NAME: ${{ github.event_name }}
+        run: node scripts/kiva-aes-sync.mjs
+
+      - name: Heartbeat (keeps the 60-day idle switch away)
+        if: success() && github.event_name == 'schedule'
+        run: |
+          date -u +"%Y-%m-%dT%H:%M:%SZ" > .github/aes-sync-heartbeat.txt
+          git config user.name  "kiva-aes-sync"
+          git config user.email "actions@users.noreply.github.com"
+          git add .github/aes-sync-heartbeat.txt
+          git diff --cached --quiet || (git commit -m "chore: aes sync heartbeat" && git push)
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
